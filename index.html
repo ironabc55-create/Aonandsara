@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>เค้กวันเกิด (test 10)</title>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffe9f1;--bg2:#f3dcf7;--ink:#4a3b4f;--card:#ffffffcc;--line:#f1d9e2;--accent:#ef8fb0;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;font-family:"Mali","Sarabun","Noto Sans Thai",sans-serif;color:var(--ink);background:linear-gradient(135deg,#ffe3ee,#fdd5e5,#f0d9f5,#e1e8fb,#ffe9d6,#ffe3ee);background-size:300% 300%;background-attachment:fixed;animation:bgshift 22s ease-in-out infinite;display:flex;flex-direction:column;align-items:center}
+main{width:100%;max-width:480px;padding:16px 16px 32px;display:flex;flex-direction:column;gap:12px}
+h1{font-size:1.35rem;margin:4px 0 0;text-align:center;font-weight:600}
+.hint{margin:0;text-align:center;font-size:.95rem;opacity:.8;min-height:1.4em}
+.stage{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:8px;touch-action:none;user-select:none;-webkit-user-select:none;position:relative}
+.stage svg{width:100%;height:auto;display:block}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.lbl{width:100%;text-align:center;font-size:.9rem;opacity:.85}
+button{font:inherit;color:inherit;cursor:pointer}
+.opt{border:2.5px solid var(--line);background:transparent;border-radius:16px;padding:8px 14px;min-height:44px}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:#ef8fb033;font-weight:600}
+.sw{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 3px var(--accent)}
+input[type=text]{font:inherit;color:inherit;width:100%;padding:10px 14px;border-radius:14px;border:2.5px solid var(--line);background:transparent;text-align:center}
+.nav{display:flex;gap:10px}
+.btn{flex:1;border:0;border-radius:18px;padding:12px;min-height:48px;background:var(--accent);color:#3b1a2a;font-weight:600}
+.btn.ghost{background:transparent;border:2.5px solid var(--line);color:var(--ink);flex:0 0 auto;padding:12px 18px}
+.intro{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;background:linear-gradient(180deg,var(--bg2),var(--bg));transition:opacity 1.2s ease,transform 1.2s ease,filter 1.2s ease}
+.intro.out{opacity:0;transform:scale(1.06);filter:blur(8px);pointer-events:none}
+.intro h2{margin:0;font-size:1.5rem}.intro p{margin:0;opacity:.8}
+.intro .btn{flex:none;width:min(280px,80%)}
+.filmwrap{width:100%;max-width:480px;background:#2b2530;border-radius:10px;padding:26px 0;position:relative;box-shadow:0 10px 30px #0003}
+.filmwrap::before,.filmwrap::after{content:'';position:absolute;left:0;right:0;height:10px;background:repeating-linear-gradient(90deg,#f6e9f0 0 12px,transparent 12px 24px);opacity:.85}
+.filmwrap::before{top:8px}.filmwrap::after{bottom:8px}
+.film{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 12px;scrollbar-width:none}
+.frame{flex:0 0 70%;scroll-snap-align:center;margin:0;aspect-ratio:4/5;border-radius:4px;overflow:hidden;background:#111}
+.frame.cover{outline:3px solid #ffd36b}
+.frame img{width:100%;height:100%;object-fit:cover}
+.ph{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:linear-gradient(135deg,#f8c8d8,#bfe3f5);color:#4a3b4f;font-weight:600}
+.ph span{font-size:2rem}.ph small{opacity:.7;font-weight:400}
+.stack{position:relative;width:min(260px,70vw);aspect-ratio:3/4;margin:8px 0}
+.pol{position:absolute;inset:0;background:#fffdf8;padding:5% 5% 0;border-radius:3px;box-shadow:0 8px 22px #0004,0 0 0 1px #0001;transition:transform .45s ease,opacity .45s ease;cursor:pointer;display:flex;flex-direction:column;color:#4a3b4f}
+.pol .pic{flex:1;overflow:hidden;background:#111}
+.pol img{width:100%;height:100%;object-fit:cover;display:block}
+.pol .cap{height:22%;display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.pol.top::before{content:'';position:absolute;top:-10px;left:50%;width:70px;height:20px;margin-left:-35px;background:#f8c8d8bb;transform:rotate(-4deg)}
+.pol.fly{transform:translateX(130%) rotate(25deg)!important;opacity:0}
+div.over{background:#f6d6e5e6;backdrop-filter:blur(6px)}
+.mail{display:flex;flex-direction:column;align-items:center;gap:26px;cursor:pointer}
+.env3{position:relative;width:280px;height:190px;perspective:900px;margin-top:70px;animation:bob 1.4s ease-in-out infinite alternate}
+.env3.open{animation:none}
+.env3>*{position:absolute}
+.env3 .eb{inset:0;background:#e996b3;border-radius:8px;box-shadow:0 14px 30px #7a3a5a40}
+.env3 .lt{left:14px;right:14px;top:10px;height:170px;background:#fffdf8;border-radius:4px;z-index:2;display:flex;flex-direction:column;gap:9px;padding:18px 16px;box-shadow:0 2px 6px #0002;transition:transform .9s cubic-bezier(.3,.8,.3,1) .5s}
+.env3 .lt i{display:block;height:3px;background:#f3d3de;border-radius:2px}
+.env3 .pk{inset:0;z-index:3;border-radius:8px;overflow:hidden}
+.env3 .pk svg,.env3 .fl svg{width:100%;height:100%;display:block}
+.env3 .fl{left:0;right:0;top:0;height:108px;transform-origin:top;z-index:4}
+.env3 .seal{left:50%;top:80px;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ec6a8a,#c93a5f);z-index:5;color:#ffd9e4;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 3px 6px #0004;transition:transform .4s,opacity .4s}
+.env3.open .seal{transform:scale(0);opacity:0}
+.env3.open .fl{animation:flap .8s ease forwards}
+@keyframes flap{0%{transform:rotateX(0);z-index:4}49%{z-index:4}50%{z-index:1}100%{transform:rotateX(180deg);z-index:1}}
+.env3.open .lt{transform:translateY(-120px)}
+.mail .tapt{font-size:1rem;color:#7a3a5a}
+.mail.out{opacity:0;transition:opacity .45s;pointer-events:none}
+.over .paper{background:#fffaf2;border-radius:6px;padding:34px 26px 26px;max-width:360px;line-height:1.9;box-shadow:0 18px 44px #7a3a5a40;border:1px solid #f1d9e2;outline:2px dashed #f2b4c9;outline-offset:-12px;animation:paperIn .8s cubic-bezier(.2,.9,.3,1) both}
+@keyframes paperIn{from{opacity:0;transform:translateY(60px) scale(.85) rotate(-2deg)}to{opacity:1;transform:none}}
+.over .paper::before{content:'♡  ✿  ♡';display:block;text-align:center;color:#ef8fb0;letter-spacing:.3em;margin-bottom:6px}
+.over .paper h2{font-size:1.25rem;color:#c2527a}
+.wish{position:fixed;inset:0;z-index:7;display:none;align-items:center;justify-content:center;padding:20px;background:#ffeef6e6;backdrop-filter:blur(6px)}
+.wish.on{display:flex}
+.wbox{position:relative;width:100%;max-width:360px;background:var(--card);border:2px solid var(--line);border-radius:26px;padding:22px 18px;text-align:center;display:flex;flex-direction:column;gap:12px}
+.wbox h3{margin:0;font-size:1.2rem}.wbox p{margin:0;font-size:.9rem;opacity:.85}
+.wbox textarea{font:inherit;color:inherit;border:2.5px solid var(--line);border-radius:14px;padding:10px 12px;min-height:84px;resize:none;background:#fff8;text-align:center}
+.wtext{position:absolute;left:0;right:0;top:45%;padding:0 20px;font-size:1.3rem;font-weight:600;color:#c2527a;opacity:0;pointer-events:none}
+.wish.go .wbox>*:not(.wtext):not(.star){opacity:0;transition:opacity .5s}
+.wish.go .wtext{animation:wrise 2.4s ease-in forwards}
+@keyframes wrise{0%{opacity:0;transform:translateY(20px) scale(.9)}20%{opacity:1}100%{opacity:0;transform:translateY(-220px) scale(1.15)}}
+.star{position:absolute;font-size:1.1rem;opacity:0;pointer-events:none;animation:tw 1.8s ease-in-out forwards}
+@keyframes tw{0%{opacity:0;transform:scale(.3)}40%{opacity:1}100%{opacity:0;transform:translateY(-120px) scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.env3{animation:none}.over .paper{animation:none}}
+.picov{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;padding:20px;background:#f6d6e5ee;backdrop-filter:blur(6px)}
+.picov.on{display:flex}
+.pbox{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:380px;width:100%}
+.pbox img{width:100%;border-radius:18px;box-shadow:0 10px 30px #7a3a5a40;background:#fde3ee}
+.pbox .btn{flex:none;width:80%}
+@keyframes bgshift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+main{position:relative;z-index:1}
+.glow{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.glow i{position:absolute;border-radius:50%;filter:blur(40px);opacity:.55;animation:gfloat 14s ease-in-out infinite alternate}
+.glow i:nth-child(1){width:260px;height:260px;background:#ffc2d9;top:6%;left:-4%}
+.glow i:nth-child(2){width:320px;height:320px;background:#cdbdff;top:30%;right:-14%;animation-delay:-4s}
+.glow i:nth-child(3){width:280px;height:280px;background:#bfe8ff;bottom:-4%;left:14%;animation-delay:-8s}
+.glow i:nth-child(4){width:220px;height:220px;background:#ffe3b0;bottom:22%;right:6%;animation-delay:-11s}
+@keyframes gfloat{0%{transform:translate(0,0) scale(1)}100%{transform:translate(40px,-60px) scale(1.25)}}
+.glow b{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 8px 3px #fff;animation:gtw 3s ease-in-out infinite}
+@keyframes gtw{0%,100%{opacity:.1;transform:scale(.6)}50%{opacity:.9;transform:scale(1.2)}}
+@media (prefers-reduced-motion:reduce){body,.glow i,.glow b{animation:none}}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#ffffff70 45%,#ffffff26 52%,transparent 65%);background-size:250% 100%;animation:sheen 9s linear infinite}
+@keyframes sheen{0%{background-position:150% 0}100%{background-position:-50% 0}}
+body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 30%,transparent 40%,#c2527a26 100%)}
+.glow i{opacity:.7;mix-blend-mode:screen}
+h1{background:linear-gradient(90deg,#c2527a,#8f6bd6);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 4px #c2527a40)}
+.stage,.panel{position:relative;overflow:hidden;background:linear-gradient(145deg,#ffffffe6,#ffffff8c);border:1.5px solid #ffffffd9;box-shadow:0 14px 34px #c2527a30,inset 0 1px 0 #fff,inset 0 -10px 24px #f8c8d85a;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.stage{background:radial-gradient(ellipse at 50% 30%,#fffffff2,#ffe3ee99)}
+.stage::before,.panel::before{content:'';position:absolute;left:0;right:0;top:0;height:42%;background:linear-gradient(180deg,#ffffff8c,#ffffff00);pointer-events:none;border-radius:inherit}
+.panel>*,.stage>*{position:relative}
+.stage svg{filter:drop-shadow(0 10px 14px #c2527a38)}
+.opt{background:linear-gradient(180deg,#fff,#ffeef5);box-shadow:0 3px 0 #f1d9e2,0 7px 12px #c2527a1f;transition:transform .12s,box-shadow .12s}
+.opt:active,.btn:active{transform:translateY(2px)}
+.opt[aria-pressed="true"]{background:linear-gradient(180deg,#ffe0ec,#ffc2d9);box-shadow:0 3px 0 #ef8fb0,0 9px 16px #ef8fb055}
+.sw{box-shadow:inset 0 -4px 6px #0002,inset 0 3px 4px #fff9,0 2px 6px #0002}
+.btn{background:linear-gradient(180deg,#ffb8d2,#ef8fb0);box-shadow:0 4px 0 #d9739a,0 10px 18px #ef8fb066}
+.btn.ghost{background:linear-gradient(180deg,#fff,#ffeef5);box-shadow:0 3px 0 #f1d9e2}
+@media (prefers-reduced-motion:reduce){body::before{animation:none}}
+.stage svg{filter:drop-shadow(0 6px 10px #c2527a1c)}
+.intro{background:linear-gradient(135deg,#ffe3ee,#fdd5e5,#f0d9f5,#e1e8fb,#ffe9d6,#ffe3ee);background-size:300% 300%;animation:bgshift 14s ease-in-out infinite;overflow:hidden}
+.intro>*:not(.waves){position:relative;z-index:1}
+.intro h2{font-size:1.8rem;background:linear-gradient(90deg,#c2527a,#8f6bd6,#c2527a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:bgshift 6s linear infinite}
+.intro .stack{animation:bob 3s ease-in-out infinite alternate}
+.waves{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.wv{position:absolute;left:0;bottom:0;width:200%;height:42%;animation:wave 12s linear infinite}
+.wv svg{width:100%;height:100%;display:block;animation:wbob 5s ease-in-out infinite alternate}
+.wv:nth-child(2){height:50%;bottom:-2%;animation-duration:18s;animation-direction:reverse;opacity:.75}
+.wv:nth-child(2) svg{animation-duration:7s}
+.wv:nth-child(3){height:34%;animation-duration:9s;opacity:.9}
+@keyframes wave{to{transform:translateX(-50%)}}
+@keyframes wbob{to{transform:translateY(12px)}}
+.waves b{position:absolute;bottom:-30px;border-radius:50%;background:#ffffffaa;box-shadow:inset 0 0 6px #fff;animation:rise 8s linear infinite}
+@keyframes rise{to{transform:translateY(-110vh);opacity:0}}
+@media (prefers-reduced-motion:reduce){.waves *,.intro,.intro h2,.intro .stack{animation:none}}
+.intro{animation:none;background:#ffe9f1}
+.intro::before{content:'';position:absolute;inset:-60%;background:conic-gradient(from 0deg,#ffe3ee,#f0d9f5,#e1e8fb,#ffe9d6,#fdd5e5,#ffe3ee);animation:spin 30s linear infinite;opacity:.9;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.intro.out{filter:none;transform:none;opacity:0}
+.intro h2{animation:none}
+.intro .stack{animation:none;width:min(240px,62vw,38vh)}
+.wv,.wv svg{will-change:transform;transform:translateZ(0)}
+@media (prefers-reduced-motion:reduce){.intro::before{animation:none}}
+.stage,.panel{backdrop-filter:none;-webkit-backdrop-filter:none}
+h1{filter:none}
+.intro{will-change:opacity;transform:translateZ(0);transition:opacity .9s ease}
+.intro.out{transform:translateZ(0);opacity:0}
+.intro.out::before,.intro.out .wv,.intro.out .wv svg,.intro.out b{animation-play-state:paused}
+body{animation:none;background-image:linear-gradient(135deg,#ffe3ee,#f0d9f5,#e1e8fb);background-size:auto}
+.glow::before{content:'';position:absolute;inset:-60%;background:conic-gradient(from 0deg,#ffe3ee,#fdd5e5,#f0d9f5,#e1e8fb,#ffe9d6,#ffe3ee);animation:spin 40s linear infinite;opacity:.7;will-change:transform}
+.glow i{filter:none;mix-blend-mode:normal;opacity:.8}
+.glow i:nth-child(1){background:radial-gradient(circle,#ffb3d0,#ffb3d000 70%)}
+.glow i:nth-child(2){background:radial-gradient(circle,#c3b0ff,#c3b0ff00 70%)}
+.glow i:nth-child(3){background:radial-gradient(circle,#b0e2ff,#b0e2ff00 70%)}
+.glow i:nth-child(4){background:radial-gradient(circle,#ffdca0,#ffdca000 70%)}
+body::before{inset:0 auto 0 -100%;width:300%;background:linear-gradient(115deg,transparent 42%,#ffffff70 50%,transparent 58%);background-size:100% 100%;animation:sheen2 9s linear infinite;will-change:transform}
+@keyframes sheen2{from{transform:translateX(-33%)}to{transform:translateX(33%)}}
+.stage svg{filter:none}
+.intro{transition:opacity .6s ease}
+@media (prefers-reduced-motion:reduce){.glow::before,body::before{animation:none}}
+.itm{padding:6px 8px}
+.drop{animation:dropIn .55s cubic-bezier(.3,1.4,.5,1)}
+@keyframes dropIn{from{transform:translateY(-40px);opacity:0}to{transform:none;opacity:1}}
+.puff{opacity:0;transform-box:fill-box;transform-origin:center;animation:puff 2.2s ease-out both}
+@keyframes puff{0%{opacity:.75;transform:translateY(0) scale(.6)}100%{opacity:0;transform:translateY(-50px) scale(2.2)}}
+@media (prefers-reduced-motion:reduce){.drop,.puff{animation:none}}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.flame path{transform-box:fill-box;transform-origin:50% 100%;animation:fl .5s ease-in-out infinite alternate}
+@keyframes fl{from{transform:scaleY(1) rotate(-3deg)}to{transform:scaleY(1.12) rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){.flame path{animation:none}}
+.over{position:fixed;inset:0;background:#2a223099;display:none;align-items:center;justify-content:center;padding:20px;z-index:5}
+.over.on{display:flex}
+.env{border:0;background:none;text-align:center;font-size:1rem;color:#fff}
+.env svg{width:200px;height:auto;animation:bob 1.4s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-8px)}}
+.paper{background:#fffdf7;color:#4a3b4f;border-radius:10px;padding:26px 24px;max-width:380px;width:100%;box-shadow:0 12px 40px #0004;line-height:1.9;display:none;max-height:80vh;overflow:auto}
+.paper h2{margin:0 0 6px;font-size:1.1rem}
+.paper p{margin:0 0 10px;white-space:pre-line}
+.paper .from{text-align:right}
+</style>
+</head>
+<body>
+<div class='glow' aria-hidden='true'><i></i><i></i><i></i><i></i></div>
+<main>
+  <h1 id="title">เค้กวันเกิด</h1>
+  <p class="hint" id="hint"></p>
+  <div class="stage" id="stage"><svg id="cake" viewBox="0 0 300 285" role="img" aria-label="เค้กวันเกิด"></svg></div>
+  <div class="panel" id="panel"></div>
+</main>
+
+<div class='intro' id='intro'><div class='waves' aria-hidden='true'><div class='wv'><svg viewBox='0 0 1200 120' preserveAspectRatio='none'><path d='M0 60 Q150 0 300 60 T600 60 T900 60 T1200 60 V120 H0Z' fill='#f9a8c8aa'/></svg></div><div class='wv'><svg viewBox='0 0 1200 120' preserveAspectRatio='none'><path d='M0 70 Q150 10 300 70 T600 70 T900 70 T1200 70 V120 H0Z' fill='#cdbdffaa'/></svg></div><div class='wv'><svg viewBox='0 0 1200 120' preserveAspectRatio='none'><path d='M0 55 Q150 5 300 55 T600 55 T900 55 T1200 55 V120 H0Z' fill='#bfe8ffaa'/></svg></div></div><h2>สุขสันต์วันเกิด</h2><p>แตะรูปเพื่อดูรูปถัดไป</p><div class='stack' id='film'></div><button class='btn' id='ready'>พร้อมรึยัง</button></div>
+<div class='wish' id='wish'><div class='wbox' id='wbox'><h3>🌟 อธิษฐานก่อนเป่าเทียน</h3><p>หลับตา ตั้งจิตอธิษฐาน<br>แล้วพิมพ์คำอธิษฐานไว้ (ไม่พิมพ์ก็ได้)</p><textarea id='wishIn' maxlength='80' placeholder='ขอให้...'></textarea><button class='btn' id='wishGo'>ขออธิษฐาน ✨</button><div class='wtext' id='wishTxt'></div></div></div>
+<button id='snd' aria-label='เปิดปิดเสียง' style='position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:5;width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:var(--card);font-size:18px'>🔊</button>
+<div class='picov' id='pic'><div class='pbox'><img id='picImg' alt='รูปเค้กวันเกิด'><p>กดค้างที่รูปเพื่อบันทึกลงเครื่อง</p><button class='btn' id='picShare'>แชร์ / บันทึก</button><button class='btn ghost' id='picClose'>ปิด</button></div></div>
+<canvas id='fx' style='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6'></canvas>
+<div class="over" id="over">
+  <div class='mail' id='mail'>
+    <div class='env3' id='env3' role='button' tabindex='0' aria-label='เปิดซองจดหมาย'>
+      <div class='eb'></div>
+      <div class='lt'><i></i><i></i><i></i><i style='width:60%'></i></div>
+      <div class='pk'><svg viewBox='0 0 280 190' preserveAspectRatio='none'><path d='M0 0 L140 102 L0 190Z' fill='#f7b6cb'/><path d='M280 0 L140 102 L280 190Z' fill='#f7b6cb'/><path d='M0 190 L140 92 L280 190Z' fill='#fbc8d9'/></svg></div>
+      <div class='fl'><svg viewBox='0 0 280 108' preserveAspectRatio='none'><path d='M0 0 L280 0 L140 108Z' fill='#f4a9c2'/></svg></div>
+      <div class='seal'>♥</div>
+    </div>
+    <div class='tapt'>แตะเพื่อเปิดซอง 💌</div>
+  </div>
+  <button class="env" id="env" aria-label="เปิดจดหมาย" style="display:none!important">
+    <svg viewBox="0 0 200 140"><rect x="5" y="20" width="190" height="115" rx="10" fill="#f8c8d8"/><path d="M5 25 L100 85 L195 25" fill="none" stroke="#ef8fb0" stroke-width="5" stroke-linejoin="round"/><circle cx="100" cy="85" r="14" fill="#ef8fb0"/><path d="M100 79 l3 6 6 1-4.500 4 1.500 6-6-3-6 3 1.500-6-4.500-4 6-1z" fill="#fff"/></svg>
+    <div>แตะเพื่อเปิดจดหมาย</div>
+  </button>
+  <div class="paper" id="paper">
+    <h2 id="lTo"></h2><p id="lBody"></p><p class="from" id="lFrom"></p>
+    <div class="nav"><button class="btn" id="again">เล่นอีกครั้ง</button></div>
+  </div>
+</div>
+
+<script>
+/* ===== แก้ข้อความจดหมายตรงนี้ได้เลย ===== */
+const LETTER = {
+  to: "ถึงคนพิเศษ",
+  body: "สุขสันต์วันเกิดนะ\nขอให้ปีนี้เต็มไปด้วยรอยยิ้ม\nและมีแต่เรื่องดีๆ เข้ามาหาเสมอ\n\nนี่คือจดหมายทดสอบ (test 10)\nเดี๋ยวค่อยมาแก้ข้อความจริงทีหลังนะ",
+  from: "จาก ผู้แต่ง"
+};
+
+const CAKES = {
+  blue:{name:"ฟ้าอ่อน",body:"#bfe3f5",side:"#9fd2ec"},
+  pink:{name:"ชมพูอ่อน",body:"#f9cddb",side:"#f2aec6"},
+  white:{name:"ขาว",body:"#ffffff",side:"#ebe5ef"}
+};
+const PAL = ["#ef8fb0","#7cc4ea","#ffd36b","#b79df0","#8fd9b6","#ff7a7a","#ffffff"];
+const PALN = ["ชมพู","ฟ้า","เหลือง","ม่วง","เขียวมิ้นต์","แดง","ขาว"];
+const TXT = ["#c2527a","#2f7fae","#a67a00","#6d4fc2","#2f8a65","#d64545","#4a3b4f"];
+const CPOS = {1:[150],3:[105,150,195],5:[80,115,150,185,220]};
+const STEPS = ["เลือกเค้ก","เลือกเทียน","ตกแต่งเค้ก","เป่าเทียน"];
+const HINTS = ["แตะเลือกเค้กที่ชอบ","เลือกแบบและจำนวนเทียน","เลือกสี เขียนข้อความ แตะหน้าเค้กเพื่อวางของ ลากเพื่อย้าย","กดค้างที่หน้าจอ แล้วเป่าเทียนเลย!"];
+
+const S = {step:0,cake:"pink",cstyle:"stripe",count:3,deco:0,tcol:0,text:"สุขสันต์วันเกิด",items:[],item:0,design:"classic",rib:0,cmode:"bar",age:7};
+const DESIGNS = {choco:{body:'#f6c9d6',side:'#e8a5ba',top:'#fff3ef'},berry:{body:'#fffdf6',side:'#eee3cc',top:'#fffefb'},vintage:{body:'#f9c3d3',side:'#ee9db6',top:'#fbd1dd'},lace:{}};
+function blobT(x,y,r,rot,cr,st){return `<g transform='translate(${x} ${y}) rotate(${rot})'><ellipse rx='${r*1.4}' ry='${r*.7}' fill='${cr}' stroke='${st}'/><path d='M${-r*.6} ${-r*.4} Q${-r*.2} 0 ${-r*.6} ${r*.4} M0 ${-r*.5} Q${r*.35} 0 0 ${r*.5} M${r*.6} ${-r*.4} Q${r*.2} 0 ${r*.6} ${r*.4}' fill='none' stroke='${st}' stroke-width='.8'/></g>`;}
+let CANDLES = []; const CAP = 100;
+const ICONS = [
+  "<rect x='-8' y='-9' width='16' height='18' rx='6' fill='#fff7fa' stroke='#efb7cb'/><rect x='-5' y='-6' width='3' height='8' rx='1.5' fill='#fbd5e3'/>",
+  "<circle cx='-7' cy='-7' r='4.5' fill='#b9834f'/><circle cx='7' cy='-7' r='4.5' fill='#b9834f'/><circle cx='-7' cy='-7' r='2' fill='#f2c9a0'/><circle cx='7' cy='-7' r='2' fill='#f2c9a0'/><circle cx='0' cy='1' r='9.5' fill='#c98f58'/><ellipse cx='0' cy='4' rx='4.5' ry='3.5' fill='#f2d3ae'/><circle cx='-3.5' cy='-1' r='1.2' fill='#4a2f22'/><circle cx='3.5' cy='-1' r='1.2' fill='#4a2f22'/><ellipse cx='0' cy='2.6' rx='1.6' ry='1.1' fill='#4a2f22'/><path d='M-1.5 5.2 Q0 6.5 1.5 5.2' fill='none' stroke='#4a2f22' stroke-width='.7'/>",
+  "<circle r='9.5' fill='#e3b36f' stroke='#c48f4b'/><ellipse cx='-3' cy='-3' rx='1.8' ry='1.4' fill='#6b4128'/><ellipse cx='3.5' cy='-1' rx='1.8' ry='1.4' fill='#6b4128'/><ellipse cx='-1' cy='4' rx='1.8' ry='1.4' fill='#6b4128'/><ellipse cx='5' cy='5' rx='1.5' ry='1.2' fill='#6b4128'/>",
+  "<ellipse cx='0' cy='3.5' rx='9.5' ry='5' fill='#f7a8c6'/><rect x='-9' y='-1.5' width='18' height='4' rx='2' fill='#fff'/><ellipse cx='0' cy='-3' rx='9.5' ry='5.5' fill='#fbc0d6'/><ellipse cx='-3' cy='-5' rx='3.5' ry='1.4' fill='#fff' opacity='.6'/>",
+  "<path d='M0 10 C-11 3 -10 -7 0 -6 C10 -7 11 3 0 10Z' fill='#ef4f5f'/><path d='M-5 -6 L0 -11 L5 -6 L0 -4Z' fill='#5cbf7a'/><ellipse cx='-3' cy='0' rx='.8' ry='1.3' fill='#ffe9a8'/><ellipse cx='3' cy='0' rx='.8' ry='1.3' fill='#ffe9a8'/><ellipse cx='0' cy='3' rx='.8' ry='1.3' fill='#ffe9a8'/><ellipse cx='-2' cy='6' rx='.8' ry='1.3' fill='#ffe9a8'/><ellipse cx='2' cy='6' rx='.8' ry='1.3' fill='#ffe9a8'/>",
+  "<ellipse cx='-4' cy='-8' rx='2.6' ry='5.5' fill='#fff' stroke='#ead5df'/><ellipse cx='4' cy='-8' rx='2.6' ry='5.5' fill='#fff' stroke='#ead5df'/><ellipse cx='-4' cy='-8' rx='1.1' ry='3.5' fill='#f9c9d8'/><ellipse cx='4' cy='-8' rx='1.1' ry='3.5' fill='#f9c9d8'/><circle cx='0' cy='2' r='8' fill='#fff' stroke='#ead5df'/><circle cx='-3' cy='1.5' r='1' fill='#4a3b4f'/><circle cx='3' cy='1.5' r='1' fill='#4a3b4f'/><circle cx='0' cy='3.8' r='1' fill='#f4a1b8'/><circle cx='-5.5' cy='4.5' r='1.5' fill='#fbd0dc' opacity='.8'/><circle cx='5.5' cy='4.5' r='1.5' fill='#fbd0dc' opacity='.8'/>"
+];
+const INAMES = ["มาร์ชเมลโล่","หน้าหมี","คุกกี้","มาการอง","สตรอว์เบอร์รี","ตุ๊กตากระต่าย"];
+function cntText(){
+  const t = S.items.filter(o=>!o.plate).length, p = S.items.length - t;
+  return `บนเค้ก ${t}/${CAP} ชิ้น  |  บนจาน ${p} ชิ้น`;
+}
+function updCount(){
+  const el = document.getElementById('cnt'); if(el) el.textContent = cntText();
+  const full = S.items.filter(o=>!o.plate).length >= CAP;
+  document.getElementById('hint').textContent = full ? 'เค้กเต็มแล้ว! ของที่เพิ่มจะตกลงไปที่จานแทน' : HINTS[2];
+}
+function plateSpot(){
+  const x = 24 + Math.random()*252, dx = (x-150)/118;
+  const cb = Math.abs(dx) < 1 ? 204 + 46*Math.sqrt(1-dx*dx) : 204;
+  const pe = 214 + 58*Math.sqrt(Math.max(0, 1-Math.pow((x-150)/148,2)));
+  return {x, y: cb + 8 + Math.random()*Math.max(2, pe-cb-18)};
+}
+function place(e){
+  const svg = document.getElementById('cake'), pt = svg.createSVGPoint();
+  pt.x = e.clientX; pt.y = e.clientY;
+  const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+  const onTop = Math.pow((p.x-150)/118,2) + Math.pow((p.y-140)/46,2) <= 1;
+  const topCount = S.items.filter(o=>!o.plate).length;
+  const base = {k:S.item, r:Math.round(Math.random()*40-20), s:+(0.95+Math.random()*0.25).toFixed(2), fresh:true};
+  if(onTop && topCount < CAP) S.items.push({...base, x:p.x, y:p.y, plate:false});
+  else S.items.push({...base, ...plateSpot(), plate:true});
+  drawCake(); updCount(); pop(500+Math.random()*400);
+}
+function celebrate(){ stopWind(); clap();
+  let s = '';
+  CANDLES.forEach((o,j)=>{ for(let k=0;k<3;k++) s += `<circle class='puff' cx='${o.x+(k-1)*3}' cy='${o.y-40}' r='4' fill='#cfc6d6' style='animation-delay:${k*.25+j*.05}s'/>`; });
+  document.getElementById('cake').insertAdjacentHTML('beforeend', s);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const cv = document.getElementById('fx'), ctx = cv.getContext('2d'), dpr = window.devicePixelRatio || 1;
+  cv.width = innerWidth*dpr; cv.height = innerHeight*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+  const cols = ['#ef8fb0','#7cc4ea','#ffd36b','#b79df0','#8fd9b6','#ff7a7a'];
+  const r = document.getElementById('cake').getBoundingClientRect(), ox = r.left + r.width/2, oy = r.top + r.height*0.4;
+  const P = [];
+  for(let i=0;i<150;i++){ const a = -Math.PI/2 + (Math.random()-.5)*2.2, v = 6 + Math.random()*9;
+    P.push({x:ox,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:5+Math.random()*6,h:3+Math.random()*5,rot:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[i%6]}); }
+  const t0 = performance.now(); let rain = false;
+  (function f(now){
+    const t = now - t0; ctx.clearRect(0,0,innerWidth,innerHeight);
+    if(!rain && t > 500){ rain = true;
+      for(let i=0;i<90;i++) P.push({x:Math.random()*innerWidth,y:-10-Math.random()*80,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,w:5+Math.random()*6,h:3+Math.random()*5,rot:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[i%6]}); }
+    ctx.globalAlpha = t > 3200 ? Math.max(0, 1-(t-3200)/800) : 1;
+    P.forEach(p=>{ p.vy += .16; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.fillStyle = p.c; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore(); });
+    if(t < 4000) requestAnimationFrame(f); else ctx.clearRect(0,0,innerWidth,innerHeight);
+  })(t0);
+}
+let progress = 0, holding = false, blowing = false, finished = false, raf = 0, last = 0;
+
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function candleSVG(x,i){
+  const st = S.cstyle, y = 90, h = 42;
+  let fill = "#fff", extra = "";
+  if(st==="plain") fill = "#ffe08a";
+  if(st==="stripe") fill = "url(#stripe)";
+  if(st==="grad") fill = "url(#grad)";
+  return `<g>
+    <rect x="${x-5}" y="${y}" width="10" height="${h}" rx="3" fill="${fill}" stroke="#0001"/>
+    <line x1="${x}" y1="${y}" x2="${x}" y2="${y-7}" stroke="#6b5560" stroke-width="1.6"/>
+    <g class="flame" id="f${i}" style="transform-box:fill-box;transform-origin:50% 100%">
+      <path d="M${x} ${y-8} C${x-8} ${y-18} ${x-3} ${y-26} ${x} ${y-34} C${x+3} ${y-26} ${x+8} ${y-18} ${x} ${y-8}Z" fill="#ffb02e"/>
+      <path d="M${x} ${y-9} C${x-4} ${y-14} ${x-1.500} ${y-19} ${x} ${y-23} C${x+1.500} ${y-19} ${x+4} ${y-14} ${x} ${y-9}Z" fill="#fff3b0"/>
+    </g></g>`;
+}
+
+function drawCake(){
+  const c = CAKES[S.cake], d = PAL[S.deco], t = TXT[S.tcol];
+  const outline = S.cake==="white" ? "#d9d0de" : "none";
+  let dots = "";
+  for(let i=0;i<14;i++){
+    const x = 62 + (i*37)%176, y = 160 + (i*53)%48;
+    dots += `<rect x="${x}" y="${y}" width="7" height="3" rx="1.500" fill="${PAL[(S.deco+i)%PAL.length]===c.body?d:d}" opacity=".85" transform="rotate(${(i*47)%180} ${x} ${y})"/>`;
+  }
+  const len = Math.max(S.text.length,1), fs = Math.max(11,Math.min(24,210/len*1.7));
+  const candles = CPOS[S.count].map((x,i)=>candleSVG(x,i)).join("");
+  $("cake").innerHTML = `
+  <defs>
+    <pattern id="stripe" width="10" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="10" height="9" fill="#fff"/><rect width="10" height="4.500" fill="#f48fb1"/></pattern>
+    <linearGradient id="grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd2ec"/><stop offset="1" stop-color="#f9a8c8"/></linearGradient>
+  </defs>
+  <ellipse cx="150" cy="236" rx="128" ry="18" fill="#d9cfe0"/>
+  <ellipse cx="150" cy="230" rx="128" ry="17" fill="#f4eef8" stroke="#e0d6e8"/>
+  <rect x="48" y="138" width="204" height="88" rx="12" fill="${c.body}" stroke="${outline}" stroke-width="2"/>
+  <rect x="48" y="206" width="204" height="20" rx="10" fill="${c.side}" opacity=".7"/>
+  ${dots}
+  <path d="M48 150 Q48 128 70 128 L230 128 Q252 128 252 150 L252 156 Q244 170 236 156 Q228 178 218 156 Q208 170 198 156 Q188 182 176 156 Q166 172 156 156 Q146 178 136 156 Q126 172 116 156 Q106 180 96 156 Q86 172 76 156 Q66 168 58 156 L48 156Z" fill="${d}" stroke="${d==='#ffffff'?'#e3dbe8':'none'}"/>
+  <text x="150" y="196" text-anchor="middle" font-family="Mali,sans-serif" font-size="${fs}" font-weight="600" fill="${t}" stroke="#fff" stroke-width="3" paint-order="stroke">${esc(S.text)}</text>
+  ${candles}`;
+}
+
+const TOPS = {blue:"#dff2fc",pink:"#fee6ee",white:"#ffffff"};
+const fy = x => 140 + 46*Math.sqrt(Math.max(0,1-Math.pow((x-150)/118,2)));
+
+function candleSVG(x,y,i){
+  const st = S.cstyle, h = 30, y0 = y-h-6;
+  const fill = st==="plain" ? "#ffe08a" : st==="stripe" ? "url(#stripe)" : "url(#grad)";
+  return `<g><ellipse cx="${x}" cy="${y}" rx="7" ry="2.6" fill="#0003"/>
+    <rect x="${x-5}" y="${y-h}" width="10" height="${h}" rx="3" fill="${fill}" stroke="#0002"/>
+    <line x1="${x}" y1="${y-h}" x2="${x}" y2="${y0}" stroke="#6b5560" stroke-width="1.6"/>
+    <g class="flame" id="f${i}" style="transform-box:fill-box;transform-origin:50% 100%">
+      <path d="M${x} ${y0} C${x-7} ${y0-9} ${x-3} ${y0-16} ${x} ${y0-24} C${x+3} ${y0-16} ${x+7} ${y0-9} ${x} ${y0}Z" fill="#ffb02e"/>
+      <path d="M${x} ${y0-1} C${x-3.5} ${y0-5} ${x-1.5} ${y0-9} ${x} ${y0-13} C${x+1.5} ${y0-9} ${x+3.5} ${y0-5} ${x} ${y0-1}Z" fill="#fff3b0"/>
+    </g></g>`;
+}
+
+function drawCake(){
+  const dz = DESIGNS[S.design]; const c = CAKES[S.cake], tp = TOPS[S.cake], d = S.design==="choco" ? "#5b3422" : PAL[S.deco], t = TXT[S.tcol];
+  const ol = S.cake==="white" ? "#d9d0de" : "none";
+  const dstroke = d==="#ffffff" ? "#e3dbe8" : "none";
+  let drips = "", pearls = "", sprinkles = "";
+  for(let k=0;k<8;k++){
+    const x = 50 + k*28, y = fy(x);
+    drips += `<rect x="${x-7}" y="${y-4}" width="14" height="${18+(k%3)*8}" rx="7" fill="${d}" stroke="${dstroke}"/>`;
+  }
+  for(let x=44;x<=256;x+=14){
+    const y = 204 + 46*Math.sqrt(Math.max(0,1-Math.pow((x-150)/118,2))) - 6;
+    pearls += `<circle cx="${x}" cy="${y}" r="3.5" fill="${d}" stroke="${dstroke}"/>`;
+  }
+  for(let i=0;i<16;i++){
+    const a = i*2.4, r = 0.78 + (i%3)*0.06;
+    const x = 150 + 118*r*Math.cos(a), y = 140 + 46*r*Math.sin(a);
+    sprinkles += `<rect x="${x}" y="${y}" width="7" height="3" rx="1.5" fill="${PAL[(S.deco+1+i)%PAL.length]}" stroke="#0001" stroke-width=".5" transform="rotate(${(i*47)%180} ${x} ${y})"/>`;
+  }
+  if(dz){
+    const cr = PAL[S.deco], st = cr==="#ffffff" ? "#e3dbe8" : "#0002", rb = PAL[S.rib];
+    const blob = (x,y,r)=>`<ellipse cx='${x}' cy='${y}' rx='${r}' ry='${r*.8}' fill='${cr}' stroke='${st}'/><path d='M${x-r*.5} ${y} Q${x} ${y-r*.8} ${x+r*.5} ${y}' fill='none' stroke='${st}' stroke-width='.8'/>`;
+    const ring = (m,off,k)=>{const a=[];for(let i=0;i<m;i++){const q=off+i*2*Math.PI/m;a.push({x:150+118*k*Math.cos(q),y:140+46*k*Math.sin(q),rot:Math.atan2(46*Math.cos(q),-118*Math.sin(q))*180/Math.PI});}return a.sort((p,r)=>p.y-r.y);};
+    const by = x => 204+46*Math.sqrt(Math.max(0,1-Math.pow((x-150)/118,2)));
+    drips = pearls = sprinkles = "";
+    if(S.design==="choco"){
+      for(let k=0;k<11;k++){const x=44+k*21;drips+=`<rect x='${x-6}' y='${fy(x)-4}' width='12' height='${14+(k*7)%18}' rx='6' fill='#5b3422'/>`;}
+      sprinkles = ring(18,.3,.98).map(o=>blobT(o.x,o.y,10,o.rot,cr,st)).join("") + ring(5,.9,.8).map((o,i)=>`<circle cx='${o.x}' cy='${o.y}' r='4.5' fill='${i%2?"#5b6fbf":"#e0435a"}'/>`).join("");
+    }
+    if(S.design==="berry"){
+      for(let x=34;x<=266;x+=11) pearls += `<ellipse cx='${x}' cy='${by(x)-3}' rx='8' ry='8' fill='${cr}' stroke='${st}'/>`;
+      for(let x=34;x<=266;x+=10) drips += `<ellipse cx='${x}' cy='${fy(x)+1}' rx='7.5' ry='7.5' fill='${cr}' stroke='${st}'/>`;
+      sprinkles = ring(9,.2,.86).map(o=>`<g transform='translate(${o.x} ${o.y-6})'><path d='M0 11 C-9 4 -9 -6 0 -6 C9 -6 9 4 0 11Z' fill='#e0364a'/><path d='M-5.5 -3 Q0 -13 5.5 -3Z' fill='#e0364a'/><rect x='-5' y='-4' width='10' height='3.2' rx='1.6' fill='#fff'/><circle cx='-2.2' cy='-2.4' r='.8' fill='#222'/><circle cx='2.2' cy='-2.4' r='.8' fill='#222'/></g>`).join("");
+    }
+    if(S.design==="vintage"){
+      for(let x=34;x<=266;x+=12){const y=fy(x);drips += `<ellipse cx='${x}' cy='${y+2}' rx='9' ry='6.5' fill='${cr}' stroke='${st}'/><ellipse cx='${x+8}' cy='${y+24}' rx='8' ry='5.5' fill='${cr}' stroke='${st}'/>`;}
+      for(let x=34;x<=266;x+=11) pearls += `<ellipse cx='${x}' cy='${by(x)-4}' rx='9' ry='5' fill='${cr}' stroke='${st}'/>`;
+      const L = `fill='${rb}' stroke='#0003'`;
+      drips += `<path d='M150 203 Q112 180 118 208 Q122 222 150 205Z' ${L}/><path d='M150 203 Q188 180 182 208 Q178 222 150 205Z' ${L}/><path d='M148 205 L134 240 L145 233 L150 244Z' ${L}/><path d='M152 205 L166 240 L155 233 L150 244Z' ${L}/><circle cx='150' cy='204' r='5.5' ${L}/>`;
+      sprinkles = ring(28,0,.99).map(o=>blobT(o.x,o.y,8,o.rot,cr,st)).join("") + ring(3,1.3,.84).map(o=>`<g transform='translate(${o.x} ${o.y})'><path d='M0 -4 Q2 -16 6 -20' stroke='#7a2a35' fill='none'/><circle cy='0' r='6' fill='#d42a3e'/><circle cx='-2' cy='-2' r='1.5' fill='#fff' opacity='.6'/></g>`).join("");
+    }
+  }
+  if(S.design==="lace"){
+    const cr = PAL[S.deco], st = cr==="#ffffff" ? "#e3dbe8" : "#0002", rb = PAL[S.rib];
+    const by = x => 204+46*Math.sqrt(Math.max(0,1-Math.pow((x-150)/118,2)));
+    const shell = (x,y,rot,r,pearl)=>`<g transform='translate(${x} ${y}) rotate(${rot})'><ellipse rx='${r*1.3}' ry='${r*.62}' fill='${cr}' stroke='${st}'/><path d='M${-r*.5} ${-r*.45} Q${-r*.2} 0 ${-r*.5} ${r*.45} M0 ${-r*.55} Q${r*.3} 0 0 ${r*.55} M${r*.5} ${-r*.45} Q${r*.2} 0 ${r*.5} ${r*.45}' fill='none' stroke='${st}' stroke-width='.9'/>${pearl?`<circle cx='${r*.55}' cy='${-r*.25}' r='1.8' fill='#fff' stroke='#0001' stroke-width='.4'/>`:''}</g>`;
+    drips = pearls = sprinkles = "";
+    const T = [];
+    for(let i=0;i<30;i++){const q=i*Math.PI/15;T.push({x:150+118*.99*Math.cos(q),y:140+46*.99*Math.sin(q),rot:Math.atan2(46*Math.cos(q),-118*Math.sin(q))*180/Math.PI,p:i%3===0});}
+    sprinkles = T.sort((a,b)=>a.y-b.y).map(o=>shell(o.x,o.y,o.rot,9.5,o.p)).join("");
+    for(let x=36;x<=264;x+=12) pearls += shell(x,by(x)-3,(x-150)*.09,9,Math.round(x/15)%2===0);
+    pearls += `<g transform='translate(276 232) scale(.55)'><path d='M0 0 Q-38 -23 -32 5 Q-28 19 0 2Z' fill='${rb}' stroke='#0003'/><path d='M0 0 Q38 -23 32 5 Q28 19 0 2Z' fill='${rb}' stroke='#0003'/><path d='M-2 2 L-16 37 L-5 30 L0 41Z' fill='${rb}' stroke='#0003'/><path d='M2 2 L16 37 L5 30 L0 41Z' fill='${rb}' stroke='#0003'/><circle r='5' fill='${rb}' stroke='#0003'/></g>`;
+    const J = [52,150,248];
+    for(let s=0;s<2;s++){const a=J[s],b=J[s+1];for(let t=0;t<=1.001;t+=.07){const x=a+(b-a)*t;drips += `<circle cx='${x}' cy='${fy(x)+17+13*Math.sin(Math.PI*t)}' r='2.7' fill='${cr}' stroke='${st}' stroke-width='.6'/>`;}}
+    J.forEach(x=>{const y=fy(x)+17;drips += `<circle cx='${x}' cy='${y}' r='5.2' fill='${cr}' stroke='${st}'/><circle cx='${x}' cy='${y}' r='1.9' fill='#fff'/>`;for(let k=1;k<=3;k++)drips += `<circle cx='${x}' cy='${y+5+k*6}' r='${3.1-k*.3}' fill='${cr}' stroke='${st}' stroke-width='.6'/>`;});
+  }
+  if(S.design==="berry"||S.design==="vintage"){
+    const cr = PAL[S.deco], st = cr==="#ffffff" ? "#e3dbe8" : "#0002", rb = PAL[S.rib];
+    const by = x => 204+46*Math.sqrt(Math.max(0,1-Math.pow((x-150)/118,2)));
+    const rot = x => -(x-150)*.09;
+    const rg = (m,off,k)=>Array.from({length:m},(_,i)=>{const q=off+i*2*Math.PI/m;return {x:150+118*k*Math.cos(q),y:140+46*k*Math.sin(q),rot:Math.atan2(46*Math.cos(q),-118*Math.sin(q))*180/Math.PI};}).sort((a,b)=>a.y-b.y);
+    const dollop = (x,y,r)=>`<g transform='translate(${x} ${y})'><circle r='${r}' fill='${cr}' stroke='${st}'/><path d='M${-r*.4} ${-r*.7} Q0 ${-r*1.5} ${r*.4} ${-r*.7}' fill='${cr}' stroke='${st}'/><circle cx='${-r*.3}' cy='${-r*.25}' r='${r*.22}' fill='#fff' opacity='.7'/></g>`;
+    drips = pearls = sprinkles = "";
+    if(S.design==="berry"){
+      for(let x=34;x<=266;x+=11) pearls += dollop(x,by(x)-3,8.5);
+      for(let x=34;x<=266;x+=10) drips += dollop(x,fy(x)+1,7.5);
+      [[82,176],[214,186]].forEach(([x,y])=>{drips += `<g transform='translate(${x} ${y})'><path d='M0 0 Q-7 -4 -11 1 Q-5 5 0 0Z' fill='#5cbf7a'/><path d='M0 0 Q7 -4 11 1 Q5 5 0 0Z' fill='#5cbf7a'/><circle cy='-4' r='3' fill='#e0364a'/></g>`;});
+      sprinkles = rg(9,.2,.86).map(o=>`<g transform='translate(${o.x} ${o.y-6}) scale(1.15)'><ellipse cy='13' rx='7' ry='2' fill='#4a2a3a' opacity='.2'/><path d='M0 12 C-10 6 -10 -6 -5 -9 L5 -9 C10 -6 10 6 0 12Z' fill='#e0364a'/><rect x='-6' y='-9' width='12' height='6' rx='3' fill='#fff' stroke='#0001'/><path d='M-6 -9 Q0 -22 6 -9Z' fill='#e0364a'/><circle cy='-19' r='2' fill='#fff'/><circle cx='-2.4' cy='-6' r='.9' fill='#222'/><circle cx='2.4' cy='-6' r='.9' fill='#222'/><circle cy='0' r='1.2' fill='#fff'/><circle cy='4' r='1.2' fill='#fff'/></g>`).join("");
+    } else {
+      for(let x=34;x<=266;x+=12) pearls += blobT(x,by(x)-3,9,rot(x),cr,st);
+      for(let x=34;x<=266;x+=12) drips += blobT(x,fy(x)+2,8.5,rot(x),cr,st);
+      const ar = 'M32 164 A118 46 0 0 0 268 164';
+      drips += `<path d='${ar}' fill='none' stroke='#0003' stroke-width='9'/><path d='${ar}' fill='none' stroke='${rb}' stroke-width='7.5'/>`;
+      for(let x=40;x<=260;x+=14) drips += `<circle cx='${x}' cy='${fy(x)+13}' r='1.8' fill='#fff' stroke='#0001' stroke-width='.4'/>`;
+      const L = `fill='${rb}' stroke='#0003'`;
+      drips += `<path d='M150 210 Q100 180 104 214 Q110 234 150 213Z' ${L}/><path d='M150 210 Q200 180 196 214 Q190 234 150 213Z' ${L}/><path d='M147 213 L128 248 L141 240 L148 252Z' ${L}/><path d='M153 213 L172 248 L159 240 L152 252Z' ${L}/><path d='M150 210 Q122 194 112 208' fill='none' stroke='#fff' stroke-opacity='.5'/><path d='M150 210 Q178 194 188 208' fill='none' stroke='#fff' stroke-opacity='.5'/><circle cx='150' cy='211' r='6' ${L}/>`;
+      sprinkles = rg(28,0,.99).map(o=>blobT(o.x,o.y,8,o.rot,cr,st)).join("") + rg(3,1.3,.84).map(o=>`<g transform='translate(${o.x} ${o.y})'><path d='M0 -4 Q2 -16 6 -20' stroke='#7a2a35' fill='none'/><circle r='6' fill='#d42a3e'/><circle cx='-2' cy='-2' r='1.5' fill='#fff' opacity='.6'/></g>`).join("");
+    }
+  }
+  if(dz){
+    const c2 = S.design==="choco" ? "#5b3422" : PAL[S.deco], s2 = c2==="#ffffff" ? "#e3dbe8" : "#0002";
+    let bk = ""; if(S.design==="berry") for(let x=38;x<=262;x+=10){const y=140-46*Math.sqrt(Math.max(0,1-Math.pow((x-150)/118,2)));bk += `<circle cx='${x}' cy='${y}' r='7.5' fill='${c2}' stroke='${s2}'/>`;}
+    sprinkles = `<ellipse cx='150' cy='140' rx='113' ry='43' fill='none' stroke='${s2}' stroke-width='14'/><ellipse cx='150' cy='140' rx='113' ry='43' fill='none' stroke='${c2}' stroke-width='12.5'/>` + bk + sprinkles;
+  }
+  const n = S.cmode==="num" ? 0 : S.count, cs = [];
+  for(let i=0;i<n;i++){
+    const a = (-90 + i*360/n)*Math.PI/180;
+    cs.push({i, x:150+98*Math.cos(a), y:140+36*Math.sin(a)});
+  }
+  cs.sort((p,q)=>p.y-q.y);
+  const back = cs.filter(o=>o.y<=140).map(o=>candleSVG(o.x,o.y,o.i)).join("");
+  const front = cs.filter(o=>o.y>140).map(o=>candleSVG(o.x,o.y,o.i)).join("");
+  let numC = '';
+  if(S.cmode==="num"){ const ds = String(S.age).split(''); ds.forEach((ch,i)=>{ const x = 150+(i-(ds.length-1)/2)*34; numC += numCandle(ch,x,130,i); cs.push({i,x,y:130}); }); }
+  CANDLES = cs;
+  const itemG = o => `<g transform='translate(${o.x} ${o.y}) rotate(${o.r}) scale(${o.s})'><ellipse cy='9' rx='8' ry='2.5' fill='#4a2a3a' opacity='.25'/><g class='${o.fresh?"drop":""}'>${ICONS[o.k]}</g></g>`;
+  const topItems = S.items.filter(o=>!o.plate).sort((a,b)=>a.y-b.y).map(itemG).join('');
+  const plateItems = S.items.filter(o=>o.plate).sort((a,b)=>a.y-b.y).map(itemG).join('');
+  S.items.forEach(o=>o.fresh=false);
+  const len = Math.max(S.text.length,1), fs = Math.max(12,Math.min(36,236/len));
+  $("cake").innerHTML = `
+  <defs>
+    <pattern id="stripe" width="10" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="10" height="9" fill="#fff"/><rect width="10" height="4.5" fill="#f48fb1"/></pattern>
+    <linearGradient id="grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd2ec"/><stop offset="1" stop-color="#f9a8c8"/></linearGradient>
+    <linearGradient id="shv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2a3a" stop-opacity=".12"/><stop offset=".5" stop-color="#4a2a3a" stop-opacity="0"/><stop offset="1" stop-color="#4a2a3a" stop-opacity=".28"/></linearGradient>
+    <radialGradient id="shr" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#4a2a3a" stop-opacity=".04"/></radialGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${c.side}"/><stop offset=".3" stop-color="${c.body}"/><stop offset=".6" stop-color="${c.body}"/><stop offset="1" stop-color="${c.side}"/></linearGradient>
+  </defs>
+  <ellipse cx="150" cy="222" rx="148" ry="60" fill="#d9cfe0"/>
+  <ellipse cx="150" cy="214" rx="148" ry="58" fill="#f4eef8" stroke="#e0d6e8"/>
+  <ellipse cx="156" cy="244" rx="120" ry="26" fill="#4a3b4f" opacity=".09"/>
+  <path d="M32 140 L32 204 A118 46 0 0 0 268 204 L268 140 Z" fill="url(#side)" stroke="#4a2a3a" stroke-opacity=".25" stroke-width="1.6"/>
+  <path d="M32 140 L32 204 A118 46 0 0 0 268 204 L268 140 Z" fill="url(#shv)"/>
+  ${pearls}
+  ${plateItems}
+  <ellipse cx="150" cy="140" rx="118" ry="46" fill="${tp}" stroke="#4a2a3a" stroke-opacity=".2" stroke-width="1.4"/>
+  <ellipse cx="150" cy="140" rx="118" ry="46" fill="url(#shr)"/>
+  <path d="M32 147 A118 46 0 0 0 268 147" fill="none" stroke="#4a2a3a" stroke-opacity=".16" stroke-width="10"/>
+  <path d="M32 140 A118 46 0 0 1 268 140" fill="none" stroke="${d}" stroke-width="9" stroke-linecap="round"/>
+  <path d="M32 140 A118 46 0 0 0 268 140" fill="none" stroke="${d}" stroke-width="9" stroke-linecap="round"/>
+  ${drips}
+  <ellipse cx="150" cy="140" rx="106" ry="40" fill="none" stroke="${d}" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/>
+  ${sprinkles}
+  ${back}
+  <text transform="translate(150 142) scale(1 .45)" dy=".35em" text-anchor="middle" font-family="Mali,sans-serif" font-size="${fs}" font-weight="600" fill="${t}" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${esc(S.text)}</text>
+  ${numC}
+  ${topItems}
+  ${front}`;
+}
+
+function panel(){
+  const p = $("panel"); let h = "";
+  if(S.step===0){
+    h += `<div class="lbl">แบบเค้ก</div><div class="row">` + [["classic","🎂 คลาสสิก"],["choco","🍫 ช็อกโกแลตดริป"],["lace","🌸 ครีมลูกไม้"]].map(([k,n])=>`<button class="opt" data-dz="${k}" aria-pressed="${S.design===k}">${n}</button>`).join("") + `</div>`;
+  }
+  if(S.step===0){
+    h += `<div class="lbl">สีเค้ก</div><div class="row">` +
+      Object.entries(CAKES).map(([k,v])=>`<button class="opt" data-cake="${k}" aria-pressed="${S.cake===k}">${v.name}</button>`).join("") + `</div>`;
+  }
+  if(S.step===1){
+    h += `<div class="lbl">แบบเทียน</div><div class="row">` +
+      [["plain","เทียนเรียบ"],["stripe","ลายทาง"],["grad","ไล่สี"]].map(([k,n])=>`<button class="opt" data-cs="${k}" aria-pressed="${S.cstyle===k}">${n}</button>`).join("") +
+      `</div><div class="lbl">จำนวนเทียน</div><div class="row">` +
+      [1,3,5].map(n=>`<button class="opt" data-n="${n}" aria-pressed="${S.count===n}">${n} เล่ม</button>`).join("") + `</div>`;
+  }
+  if(S.step===2){
+    h += `<div class="lbl">สีครีมและของตกแต่ง</div><div class="row">` +
+      PAL.map((c,i)=>`<button class="sw" data-d="${i}" style="background:${c}" aria-label="${PALN[i]}" aria-pressed="${S.deco===i}"></button>`).join("") +
+      `</div><div class="lbl">ข้อความบนเค้ก</div><input type="text" id="txt" maxlength="20" value="${esc(S.text)}" placeholder="พิมพ์ข้อความที่นี่">` +
+      `<div class="lbl">สีตัวอักษร</div><div class="row">` +
+      TXT.map((c,i)=>`<button class="sw" data-t="${i}" style="background:${c}" aria-label="สีตัวอักษร ${PALN[i]}" aria-pressed="${S.tcol===i}"></button>`).join("") + `</div>`;
+  }
+  if(S.step===2){
+    h += `<div class="lbl">ของตกแต่ง (เลือกแล้วแตะบนหน้าเค้ก)</div><div class="row">` +
+      ICONS.map((g,i)=>`<button class="opt itm" data-item="${i}" aria-label="${INAMES[i]}" aria-pressed="${S.item===i}"><svg viewBox="-12 -12 24 24" width="34" height="34">${g}</svg></button>`).join("") +
+      `</div><div class="lbl" id="cnt">${cntText()}</div><div class="row"><button class="opt" id="undo">ลบอันล่าสุด</button><button class="opt" id="clr">ล้างของตกแต่ง</button><button class="opt" id="dlpic">⬇️ โหลดรูปเค้ก</button><button class="opt" id="savepic">📸 ดูรูปเค้ก</button></div>`;
+  }
+  if(S.step===1){
+    h += `<div class="lbl">ประเภทเทียน</div><div class="row"><button class="opt" data-cm="bar" aria-pressed="${S.cmode==="bar"}">เทียนแท่ง</button><button class="opt" data-cm="num" aria-pressed="${S.cmode==="num"}">เทียนตัวเลขอายุ</button></div>` + (S.cmode==="num" ? `<div class="lbl">อายุ (1-99)</div><input type="number" id="ageIn" min="1" max="99" value="${S.age}" style="text-align:center;font:inherit;padding:10px;border-radius:14px;border:2.5px solid var(--line);background:transparent;color:inherit">` : "");
+  }
+  if(S.step===2&&(S.design==="vintage"||S.design==="lace")){
+    h += `<div class="lbl">สีโบว์</div><div class="row">` + PAL.map((c,i)=>`<button class="sw" data-rb="${i}" style="background:${c}" aria-label="โบว์ ${PALN[i]}" aria-pressed="${S.rib===i}"></button>`).join("") + `</div>`;
+  }
+  if(S.step===3){
+    h += `<div class="lbl">กดค้างที่เค้กหรือหน้าจอ ไฟจะค่อยๆ ดับ</div>`;
+  }
+  h += `<div class="nav">` + (S.step>0&&S.step<3?`<button class="btn ghost" id="back">ย้อนกลับ</button>`:"") +
+       (S.step===3?`<button class="btn ghost" id="back">แก้ไขเค้ก</button>`:"") +
+       (S.step<3?`<button class="btn" id="next">${S.step===2?"ตกแต่งเสร็จแล้ว":"ถัดไป"}</button>`:"") + `</div>`;
+  p.innerHTML = h;
+  $("title").textContent = STEPS[S.step];
+  $("hint").textContent = HINTS[S.step];
+}
+
+function go(n){
+  S.step = n; stopBlow(); progress = 0; finished = false;
+  drawCake(); panel();
+  if(n===3) openWish();
+}
+
+$("panel").addEventListener("click",e=>{
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.cake){S.cake=b.dataset.cake}
+  else if(b.dataset.cs){S.cstyle=b.dataset.cs}
+  else if(b.dataset.n){S.count=+b.dataset.n}
+  else if(b.dataset.d){S.deco=+b.dataset.d}
+  else if(b.dataset.t){S.tcol=+b.dataset.t}
+  else if(b.dataset.item){S.item=+b.dataset.item}
+  else if(b.dataset.rb){S.rib=+b.dataset.rb}
+  else if(b.dataset.dz){S.design=b.dataset.dz;S.deco={classic:0,choco:0,berry:6,vintage:0,lace:0}[S.design];S.cake={classic:"pink",choco:"pink",berry:"white",vintage:"pink",lace:"pink"}[S.design]}
+  else if(b.dataset.cm){S.cmode=b.dataset.cm}
+  else if(b.id==="undo"){S.items.pop()}
+  else if(b.id==="clr"){S.items=[]}
+  else if(b.id==="savepic"){savePic();return}
+  else if(b.id==="dlpic"){savePic(true);return}
+  else if(b.id==="next"){return go(S.step+1)}
+  else if(b.id==="back"){return go(S.step===3?2:S.step-1)}
+  else return;
+  drawCake(); panel();
+});
+$("panel").addEventListener("input",e=>{
+  if(e.target.id==="txt"){S.text=e.target.value;drawCake()}
+});
+
+/* ===== เป่าเทียน ===== */
+function startBlow(){ blowing = true; last = performance.now(); raf = requestAnimationFrame(tick) }
+function stopBlow(){ blowing = false; holding = false; cancelAnimationFrame(raf); stopWind(); }
+function tick(now){
+  if(!blowing) return;
+  const dt = now - last; last = now;
+  progress += finished ? 0 : (holding ? dt/2600 : -dt/3500);
+  progress = Math.max(0, Math.min(1, progress));
+  const n = nCandles();
+  for(let i=0;i<n;i++){
+    const f = $("f"+i); if(!f) continue;
+    const w = n===1 ? 1 : 0.45, start = n===1 ? 0 : (i/(n-1))*(1-w), end = start + w;
+    const k = Math.max(0, Math.min(1, (progress-start)/(end-start)));
+    f.style.transform = `scale(${1-k}) skewX(${holding?(k*18):0}deg)`;
+    f.style.opacity = k>=1 ? 0 : 1 - k*0.4;
+  }
+  if(progress>=1 && !finished){
+    finished = true; holding = false;
+    $("hint").textContent = "🎉 เทียนดับแล้ว ขอให้สมหวังนะ 🎉";
+    celebrate();
+    setTimeout(()=>{ if(finished) openLetter() }, 3600);
+  }
+  raf = requestAnimationFrame(tick);
+}
+const stage = $("stage");
+function hold(v){ if(S.step===3 && !finished){ holding = v; if(v) startWind(); else stopWind(); } else if(!v) stopWind(); }
+stage.addEventListener("pointerdown",e=>{e.preventDefault();if(S.step===2){ if(!grab(e)) place(e); }hold(true)});
+["pointerup","pointercancel","pointerleave"].forEach(ev=>stage.addEventListener(ev,()=>hold(false)));
+document.addEventListener("pointerup",()=>hold(false));
+document.addEventListener("keydown",e=>{if(e.code==="Space"&&S.step===3&&e.target.tagName!=="INPUT"){e.preventDefault();hold(true)}});
+document.addEventListener("keyup",e=>{if(e.code==="Space")hold(false)});
+
+/* ===== จดหมาย ===== */
+function openLetter(){
+  stopBlow();
+  $("lTo").textContent = LETTER.to; $("lBody").textContent = LETTER.body; $("lFrom").textContent = LETTER.from;
+  $("env3").classList.remove("open"); $("mail").classList.remove("out"); $("mail").style.display = "flex"; $("paper").style.display = "none";
+  $("over").classList.add("on");
+}
+function openEnv(){
+  const e = $("env3"); if(e.classList.contains("open")) return;
+  e.classList.add("open");
+  setTimeout(()=>{ $("mail").classList.add("out"); setTimeout(()=>{ $("mail").style.display = "none"; $("paper").style.display = "block"; },450); },1900);
+}
+$("env3").addEventListener("click",openEnv);
+$("env3").addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openEnv(); } });
+
+/* ===== อธิษฐาน ===== */
+function openWish(){
+  const w = $("wish"); w.classList.remove("go"); $("wishIn").value = ""; w.classList.add("on");
+  $("hint").textContent = "ตั้งจิตอธิษฐานก่อนนะ";
+}
+$("wishGo").addEventListener("click",()=>{
+  const w = $("wish"); if(w.classList.contains("go")) return;
+  $("wishTxt").textContent = $("wishIn").value.trim() || "ขอให้สมหวังทุกอย่างเลย";
+  document.querySelectorAll(".star").forEach(e=>e.remove());
+  let s = "";
+  for(let i=0;i<14;i++) s += `<span class='star' style='left:${Math.random()*90+5}%;top:${40+Math.random()*50}%;animation-delay:${Math.random()}s'>${["✨","⭐","💫"][i%3]}</span>`;
+  $("wbox").insertAdjacentHTML("beforeend",s);
+  w.classList.add("go");
+  setTimeout(()=>{ w.classList.remove("on","go"); document.querySelectorAll(".star").forEach(e=>e.remove()); $("hint").textContent = HINTS[3]; startBlow(); },2600);
+});
+$("again").addEventListener("click",()=>{ $("over").classList.remove("on"); go(0) });
+
+/* ===== หน้าปก: ใส่รูปจริงที่ src (ลิงก์หรือ data URI) ===== */
+const PHOTOS = [{src:'',cap:'รูปปก'},{src:'',cap:'รูปที่ 1'},{src:'',cap:'รูปที่ 2'},{src:'',cap:'รูปที่ 3'}];
+$('film').innerHTML = PHOTOS.map((p,i)=>`<figure class='frame${i?'':' cover'}'>${p.src?`<img src='${p.src}' alt='${p.cap}'>`:`<div class='ph'><span>📷</span>${p.cap}<small>(test 10)</small></div>`}</figure>`).join('');
+let order = PHOTOS.map((_,i)=>i), busy = false;
+function drawStack(){
+  const n = order.length;
+  $('film').innerHTML = order.map((k,pos)=>{
+    const p = PHOTOS[k], rot = [0,-5,4,-3][pos%4];
+    const pic = p.src ? `<img src='${p.src}' alt='${p.cap}'>` : `<div class='ph'><span>📷</span><small>(test 10)</small></div>`;
+    return `<div class='pol${pos?'':' top'}' style='z-index:${n-pos};transform:rotate(${rot}deg)'><div class='pic'>${pic}</div><div class='cap'>${p.cap}</div></div>`;
+  }).join('');
+}
+$('film').addEventListener('click',e=>{
+  const top = e.target.closest('.pol.top'); if(!top || busy) return;
+  busy = true; top.classList.add('fly');
+  setTimeout(()=>{ order.push(order.shift()); busy = false; drawStack(); }, 450);
+});
+drawStack();
+/* ===== เสียง (สังเคราะห์ในเบราว์เซอร์) ===== */
+let AC = null, muted = false, wind = null;
+function ac(){ if(!AC){ try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC && AC.state==='suspended') AC.resume(); return AC; }
+function nz(a,dur,fq,vol,loop){ const n = a.sampleRate*dur, b = a.createBuffer(1,n,a.sampleRate), d = b.getChannelData(0); for(let i=0;i<n;i++) d[i] = Math.random()*2-1; const s = a.createBufferSource(); s.buffer = b; s.loop = !!loop; const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = fq; const g = a.createGain(); g.gain.value = vol; s.connect(f); f.connect(g); g.connect(a.destination); s.start(); return {s,g}; }
+function pop(fq){ if(muted) return; const a = ac(); if(!a) return; const o = a.createOscillator(), g = a.createGain(), t = a.currentTime; o.frequency.setValueAtTime(fq,t); o.frequency.exponentialRampToValueAtTime(fq*1.6,t+.08); g.gain.setValueAtTime(.2,t); g.gain.exponentialRampToValueAtTime(.001,t+.12); o.connect(g); g.connect(a.destination); o.start(); o.stop(t+.13); }
+function startWind(){ if(muted || wind) return; const a = ac(); if(!a) return; const n = a.sampleRate*2, b = a.createBuffer(1,n,a.sampleRate), d = b.getChannelData(0); for(let i=0;i<n;i++) d[i] = Math.random()*2-1; const s = a.createBufferSource(); s.buffer = b; s.loop = true; const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900; const g = a.createGain(), t = a.currentTime; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.12,t+.25); s.connect(f); f.connect(g); g.connect(a.destination); s.start(t); wind = {s,g,a}; }
+function stopWind(){ if(wind){ const w = wind; wind = null; try{ const t = w.a.currentTime; w.g.gain.cancelScheduledValues(t); w.g.gain.setValueAtTime(w.g.gain.value,t); w.g.gain.linearRampToValueAtTime(0,t+.2); w.s.stop(t+.25); }catch(e){} } }
+function blowSnd(){ if(muted) return; const a = ac(); if(!a) return; const n = a.sampleRate*1.2, b = a.createBuffer(1,n,a.sampleRate), d = b.getChannelData(0); for(let i=0;i<n;i++) d[i] = Math.random()*2-1; const s = a.createBufferSource(); s.buffer = b; const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900; const g = a.createGain(), t = a.currentTime; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.12,t+.2); g.gain.linearRampToValueAtTime(0,t+1.1); s.connect(f); f.connect(g); g.connect(a.destination); s.start(t); s.stop(t+1.2); }
+function clap(){ return; const a = ac(); if(!a) return; for(let i=0;i<22;i++) setTimeout(()=>{ const x = nz(a,.08,1800+Math.random()*1500,.25); x.s.stop(a.currentTime+.07); }, i*90+Math.random()*60); }
+$('snd').addEventListener('click',()=>{ muted = !muted; $('snd').textContent = muted ? '🔇' : '🔊'; if(muted) stopWind(); else pop(700); });
+
+/* ===== เทียนตัวเลข ===== */
+function nCandles(){ return S.cmode==='num' ? String(S.age).length : S.count; }
+function numCandle(ch,x,y,i){
+  const fill = S.cstyle==='plain' ? '#ffe08a' : S.cstyle==='stripe' ? 'url(#stripe)' : 'url(#grad)', y0 = y-40;
+  return `<ellipse cx='${x}' cy='${y+2}' rx='15' ry='3.5' fill='#0003'/><text x='${x}' y='${y}' text-anchor='middle' font-family='Mali,sans-serif' font-size='46' font-weight='700' fill='${fill}' stroke='#c2527a' stroke-width='1.5' paint-order='stroke'>${ch}</text><line x1='${x}' y1='${y-34}' x2='${x}' y2='${y0}' stroke='#6b5560' stroke-width='1.6'/><g class='flame' id='f${i}' style='transform-box:fill-box;transform-origin:50% 100%'><path d='M${x} ${y0} C${x-7} ${y0-9} ${x-3} ${y0-16} ${x} ${y0-24} C${x+3} ${y0-16} ${x+7} ${y0-9} ${x} ${y0}Z' fill='#ffb02e'/><path d='M${x} ${y0-1} C${x-3.5} ${y0-5} ${x-1.5} ${y0-9} ${x} ${y0-13} C${x+1.5} ${y0-9} ${x+3.5} ${y0-5} ${x} ${y0-1}Z' fill='#fff3b0'/></g>`;
+}
+$('panel').addEventListener('input',e=>{ if(e.target.id==='ageIn'){ S.age = Math.max(1,Math.min(99,parseInt(e.target.value)||1)); drawCake(); } });
+
+/* ===== ของตกแต่งเพิ่ม + ลากย้าย ===== */
+ICONS.push(
+  "<ellipse cy='-2' rx='7' ry='8.5' fill='#ef7a9a'/><path d='M-2 6 L2 6 L0 9Z' fill='#ef7a9a'/><path d='M0 9 Q-3 12 0 15' fill='none' stroke='#9a7a88' stroke-width='.8'/><ellipse cx='-2.5' cy='-5' rx='1.6' ry='2.4' fill='#fff' opacity='.6'/>",
+  "<path d='M0 -10 L3 -3 L10.5 -3 L4.5 1.5 L6.5 9 L0 4.5 L-6.5 9 L-4.5 1.5 L-10.5 -3 L-3 -3Z' fill='#ffd36b' stroke='#e8b13a'/>",
+  "<path d='M0 9 C-12 0 -8 -9 0 -4 C8 -9 12 0 0 9Z' fill='#ef5f86'/><ellipse cx='-4' cy='-3' rx='1.8' ry='1.2' fill='#fff' opacity='.6'/>",
+  "<circle cy='-3' r='7.5' fill='#7cc4ea' stroke='#4aa0cc'/><path d='M-7 -3 H7 M0 -10 V4' stroke='#fff' stroke-width='1.4'/><rect x='-.8' y='4' width='1.6' height='8' fill='#e9d9c0'/>",
+  "<g fill='#f9a8c8'><circle cx='0' cy='-6' r='4'/><circle cx='5.7' cy='-1.9' r='4'/><circle cx='3.5' cy='4.9' r='4'/><circle cx='-3.5' cy='4.9' r='4'/><circle cx='-5.7' cy='-1.9' r='4'/></g><circle r='3' fill='#ffd36b'/>"
+);
+INAMES.push('ลูกโป่ง','ดาว','หัวใจ','ลูกอม','ดอกไม้');
+let drag = null;
+function svgPt(e){ const svg = $('cake'), pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); }
+function grab(e){ const p = svgPt(e); for(let i=S.items.length-1;i>=0;i--){ const o = S.items[i]; if(Math.hypot(o.x-p.x,o.y-p.y) < 13*o.s){ drag = o; S.items.splice(i,1); S.items.push(o); return true; } } return false; }
+document.addEventListener('pointermove',e=>{ if(!drag) return; const p = svgPt(e); drag.x = p.x; drag.y = p.y; drag.plate = Math.pow((p.x-150)/118,2) + Math.pow((p.y-140)/46,2) > 1; drawCake(); });
+['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,()=>{ if(drag){ drag = null; updCount(); } }));
+
+/* ===== บันทึกรูปเค้ก ===== */
+function savePic(dl){
+  const svg = $('cake').cloneNode(true);
+  svg.setAttribute('xmlns','http://www.w3.org/2000/svg'); svg.setAttribute('width',900); svg.setAttribute('height',855);
+  svg.insertAdjacentHTML('afterbegin',"<rect width='300' height='285' fill='#fde3ee'/>");
+  const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}));
+  const img = new Image();
+  img.onload = ()=>{ const c = document.createElement('canvas'); c.width = 900; c.height = 855; c.getContext('2d').drawImage(img,0,0); URL.revokeObjectURL(url); c.toBlob(b=>dl ? doDownload(b) : showPic(URL.createObjectURL(b),b),'image/png'); };
+  img.src = url;
+}
+async function doDownload(b){
+  try{
+    const d = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
+    if(!d){ showPic(URL.createObjectURL(b),b); return; }
+    await d.save({filename:'birthday-cake.png',data:b});
+  }catch(e){ if(e && e.code==='declined') return; showPic(URL.createObjectURL(b),b); }
+}
+function showPic(url,blob){
+  $('picImg').src = url;
+  const f = new File([blob],'birthday-cake.png',{type:'image/png'});
+  $('picShare').style.display = (navigator.canShare && navigator.canShare({files:[f]})) ? '' : 'none';
+  $('picShare').onclick = ()=>navigator.share({files:[f]}).catch(()=>{});
+  $('pic').classList.add('on');
+}
+$('picClose').addEventListener('click',()=>$('pic').classList.remove('on'));
+
+const wvs = document.querySelector('.waves');
+for(let i=0;i<12;i++){ const z = 8+Math.random()*14; wvs.insertAdjacentHTML('beforeend',`<b style='left:${Math.random()*100}%;width:${z}px;height:${z}px;animation-delay:${(Math.random()*8).toFixed(1)}s;animation-duration:${(6+Math.random()*6).toFixed(1)}s'></b>`); }
+const gl = document.querySelector('.glow');
+for(let i=0;i<18;i++) gl.insertAdjacentHTML('beforeend',`<b style='left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${(Math.random()*3).toFixed(2)}s;animation-duration:${(2+Math.random()*3).toFixed(1)}s'></b>`);
+$('ready').addEventListener('click',()=>{ const el = $('intro'); el.classList.add('out'); setTimeout(()=>el.remove(),1300); });
+
+go(0);
+</script>
+</body>
+</html>
